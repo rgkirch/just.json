@@ -1,0 +1,5 @@
+export DOTNET_ROOT := "/opt/homebrew/opt/dotnet@9/libexec"
+export PATH := env_var('HOME') + "/.dotnet/tools:" + env_var('PATH')
+
+run:
+    CLOJURE_LOAD_PATH=../../src/main/clojure Clojure.Main main.clj

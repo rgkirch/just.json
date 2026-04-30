@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Called by suite-jank: bin/jank-parse-one <json-file>
+# Prints: pass|fail|impl <filename> [details]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+jank=$HOME/mirror/github.com/jank-lang/jank/compiler+runtime/build/jank
+runner=src/test/jank/json_parse_file.jank
+flags="--module-path src/main/clojure -I src/main/cpp"
+
+file="$1"
+name=$(basename "$file")
+
+JSON_FILE="$file" $jank run $flags "$runner" >/dev/null 2>&1 && actual=0 || actual=$?
+
+case "$name" in
+    y_*) expect=0 ;;
+    n_*) expect=1 ;;
+    i_*) echo "impl $name"; exit 0 ;;
+esac
+
+if [ "$actual" -eq "$expect" ]; then
+    echo "pass $name"
+else
+    result=$([ "$actual" -eq 0 ] && echo "accepted" || echo "rejected")
+    expected_s=$([ "$expect" -eq 0 ] && echo "must-accept" || echo "must-reject")
+    echo "fail $name expected=$expected_s got=$result"
+fi

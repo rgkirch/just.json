@@ -1,0 +1,2 @@
+run:
+    uv tool run basilisp run -p src -p ../../src/main/clojure src/example/main.lpy

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+op="${1:-read}"
+file="${2}"
+cd "$(dirname "$0")/.."
+jank="${JANK:-$HOME/mirror/github.com/jank-lang/jank/compiler+runtime/build/jank}"
+"$jank" run \
+  --module-path src/main/clojure:src/bench/clojure \
+  -I src/main/cpp \
+  src/bench/clojure/just/json_xbench.cljc -- "$op" "$file"

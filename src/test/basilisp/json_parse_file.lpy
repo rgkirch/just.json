@@ -1,0 +1,9 @@
+(ns just.json-parse-file
+  (:require [just.json :as json])
+  (:import os))
+
+(try
+  (json/read-str (slurp (. os/environ (get "JSON_FILE"))))
+  (python/exit 0)
+  (catch python/Exception _
+    (python/exit 1)))

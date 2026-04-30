@@ -1,0 +1,5 @@
+(ns jank-parse-file
+  (:require [jank-native-json.core :as json]))
+
+(let [path (first *command-line-args*)]
+  (json/read-str (slurp path)))

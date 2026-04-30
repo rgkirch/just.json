@@ -1,0 +1,5 @@
+project_dir := justfile_directory() + "/../.."
+
+run:
+    @echo "Open http://localhost:8080/examples/scittle/"
+    cd {{project_dir}} && python3 -m http.server 8080

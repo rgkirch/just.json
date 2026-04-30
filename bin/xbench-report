@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""
+Reads lines of: runtime op fixture mbps
+Prints a table grouped by op and fixture.
+"""
+import sys, collections
+
+rows = []
+for line in sys.stdin:
+    parts = line.strip().split()
+    if len(parts) == 4:
+        runtime, op, fixture, mbps = parts
+        try:
+            rows.append((op, fixture, runtime, float(mbps)))
+        except ValueError:
+            pass
+
+runtimes = list(dict.fromkeys(r for _, _, r, _ in rows))
+fixtures = list(dict.fromkeys(f for _, f, _, _ in rows))
+ops      = list(dict.fromkeys(o for o, _, _, _ in rows))
+
+data = {(op, fix, rt): mbps for op, fix, rt, mbps in rows}
+
+for op in ops:
+    print(f"\n{op}  (MB/s)\n")
+    header = f"{'fixture':<16}" + "".join(f"{rt:>10}" for rt in runtimes)
+    print(header)
+    print("-" * len(header))
+    for fix in fixtures:
+        row = f"{fix:<16}"
+        for rt in runtimes:
+            v = data.get((op, fix, rt))
+            row += f"{v:>10.1f}" if v else f"{'n/a':>10}"
+        print(row)

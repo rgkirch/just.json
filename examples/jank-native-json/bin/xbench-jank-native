@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+op="${1:-read}"
+file="${2}"
+cd "$(dirname "$0")/../../../"
+jank="${JANK:-$HOME/mirror/github.com/jank-lang/jank/compiler+runtime/build/jank}"
+lib="$HOME/org/bak/f5/646394-9deb-44b9-9227-6c74b5c8a8ab"
+nlohmann="/nix/store/w25fq1kayg0y3nhzi5phx15fl9w3nb2m-nlohmann_json-3.11.3/include"
+"$jank" run \
+  --module-path examples/jank-native-json/src:"$lib/src" \
+  -I "$lib/src/cpp" \
+  -I "$nlohmann" \
+  examples/jank-native-json/src/jank_xbench.jank -- "$op" "$file"

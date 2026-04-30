@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>just.json scittle example</title>
+  <script src="https://cdn.jsdelivr.net/npm/scittle@0.7.28/dist/scittle.js"></script>
+</head>
+<body>
+  <pre id="output"></pre>
+
+  <script type="application/x-scittle" src="/src/main/clojure/just/json.cljc"></script>
+  <script type="application/x-scittle">
+    (require '[just.json :as json])
+
+    (def data {"name" "alice" "scores" [1 2 3] "active" true})
+    (def encoded (json/write-str data))
+    (def decoded (json/read-str encoded))
+
+    (set! (.-textContent (js/document.getElementById "output"))
+          (str "encoded: " encoded "\ndecoded: " (pr-str decoded)))
+  </script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../../../"
+jank="${JANK:-$HOME/mirror/github.com/jank-lang/jank/compiler+runtime/build/jank}"
+lib="$HOME/org/bak/f5/646394-9deb-44b9-9227-6c74b5c8a8ab"
+nlohmann="/nix/store/w25fq1kayg0y3nhzi5phx15fl9w3nb2m-nlohmann_json-3.11.3/include"
+file="$1"
+name=$(basename "$file")
+
+"$jank" run \
+  --module-path examples/jank-native-json/src:"$lib/src" \
+  -I "$lib/src/cpp" \
+  -I "$nlohmann" \
+  examples/jank-native-json/src/jank_parse_file.jank -- "$file" \
+  >/dev/null 2>&1 && actual=0 || actual=$?
+
+got=$([ "$actual" -eq 0 ] && echo "accepted" || echo "rejected")
+
+case "$name" in
+    y_*) expect="accepted" ;;
+    n_*) expect="rejected" ;;
+    i_*) echo "impl $name"; exit 0 ;;
+esac
+
+if [ "$got" = "$expect" ]; then
+    echo "pass $name"
+else
+    echo "fail $name expected=must-${expect} got=$got"
+fi

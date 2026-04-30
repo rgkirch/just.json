@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+op="${1:-read}"
+file="${2}"
+cd "$(dirname "$0")/.."
+export DOTNET_ROOT="/opt/homebrew/opt/dotnet@9/libexec"
+export PATH="$PATH:$HOME/.dotnet/tools"
+BENCH_FILE="$file" CLOJURE_LOAD_PATH=src/main/clojure:src/bench/clojure \
+  Clojure.Main -m just.json-xbench "$op" "$file"

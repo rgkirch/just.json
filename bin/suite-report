@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Reads pass/fail/impl lines from stdin, prints a summary.
+# Input lines: "pass <name>" | "fail <name> expected=X got=Y" | "impl <name>"
+pass=0; fail=0; impl=0; failures=""
+while IFS= read -r line; do
+    verdict=${line%% *}; rest=${line#* }
+    case "$verdict" in
+        pass) pass=$((pass+1)) ;;
+        impl) impl=$((impl+1)); pass=$((pass+1)) ;;
+        fail) fail=$((fail+1)); failures="$failures\n  $rest" ;;
+    esac
+done
+total=$((pass+fail))
+[ -n "$failures" ] && printf "FAILED:\n%b\n" "$failures"
+status=$([ "$fail" -eq 0 ] && echo "✓" || echo "-- $fail failed")
+echo "$pass/$total passed ($impl implementation-defined, always counted as pass) $status"

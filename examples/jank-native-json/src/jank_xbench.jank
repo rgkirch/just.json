@@ -1,0 +1,29 @@
+(ns jank-xbench
+  (:require [jank-native-json.core :as json]))
+
+(defn- now-ms []
+  (/ (clojure.core-native/current-time) 1000000.0))
+
+(defn- run-for-ms [ms f]
+  (let [deadline (+ (now-ms) ms)]
+    (loop [n 0]
+      (f)
+      (if (< (now-ms) deadline)
+        (recur (inc n))
+        n))))
+
+(defn -main [& [op path]]
+  (let [op      (or op "read")
+        content (slurp path)
+        mb      (/ (count content) (* 1024.0 1024.0))
+        value   (json/read-str content)
+        work-fn (case op
+                  "read"  #(json/read-str content)
+                  "write" #(json/write-str value))]
+    (run-for-ms 3000 work-fn)
+    (let [t0      (now-ms)
+          n       (run-for-ms 5000 work-fn)
+          elapsed (/ (- (now-ms) t0) 1000.0)]
+      (println (str (/ (* n mb) elapsed))))))
+
+(apply -main *command-line-args*)

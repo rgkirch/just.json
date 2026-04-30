@@ -1,0 +1,2 @@
+run:
+    npx nbb --classpath src:../../src/main/clojure src/example/main.cljs

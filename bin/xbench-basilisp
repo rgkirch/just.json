@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+op="${1:-read}"
+file="${2}"
+cd "$(dirname "$0")/.."
+BENCH_FILE="$file" uv tool run basilisp run \
+  -p src/main/clojure -p src/bench/clojure \
+  src/bench/clojure/just/json_xbench.cljc "$op" "$file"
